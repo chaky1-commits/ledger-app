@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,"
 .tw{overflow:hidden;padding:4px 2px}table{border-collapse:collapse;width:100%}td,th{white-space:nowrap}td.mc{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 th{text-align:left;font-size:15px;padding:8px 7px 10px;border-bottom:1px solid var(--ln)}td{padding:11px 7px;border-bottom:1px solid var(--ln);font-size:14px}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}tr.sel td{background:var(--ac2)}
-textarea{width:100%;height:64px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:8px;padding:8px;font-size:14px;font-family:inherit;resize:vertical}
+textarea{width:100%;height:96px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:8px;padding:8px;font-size:14px;font-family:inherit;resize:vertical}
 .ir{display:flex;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--ln);font-size:13px}.ir .mm{flex:1;min-width:0}.ir small{display:block;color:var(--mu)}.ir b{flex:none}
 select,input.e{border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:6px;padding:5px 7px;font:inherit;font-size:13px;min-width:0}
 .bar{display:flex;gap:8px;margin:10px}.bar button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx);font:inherit}
@@ -32,9 +32,10 @@ select,input.e{border:1px solid var(--ln);background:var(--bg);color:var(--tx);b
 .disp{font-size:12px;color:var(--mu);padding:0 2px 4px}
 .row{display:flex;gap:6px}.row input,.row select{flex:1;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:8px;padding:7px 9px;font-size:16px;min-width:0}
 .row select{flex:none}.row button{border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:8px;padding:0 14px;font:inherit}.row .ok{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+body{font-size:17px}.yr b{font-size:21px}.tabs button{font-size:15px;padding:10px 0}.tt div{font-size:13px}.tt b{font-size:15px}.cc .s{font-size:17px}.cc .s span{font-size:16px}th,td{font-size:16px}textarea{font-size:16px}select,input.e{font-size:15px}.ir{font-size:15px}.disp{font-size:14px}.xs{font-size:15px}#tot .xs{font-size:13px}.ct{font-size:14px}.row input,.row select{font-size:17px}
 </style></head><body>
 <div class="top"><div class="tabs" id="tabs"></div><div class="yr" id="yr"><button onclick="mv(-1)">◀</button><b id="yl"></b><button onclick="mv(1)">▶</button></div></div>
-<div class="card" id="imp"><div class="bar" style="margin:0 0 8px"><label id="pb" style="position:relative;flex:1;padding:9px;border-radius:10px;border:1px solid var(--ln);background:var(--card);text-align:center;overflow:hidden">📷 사진으로 입력<input type="file" id="ph" accept="image/*" onchange="photo(this)" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px"></label></div><div id="ps" style="font-size:13px;color:var(--mu);margin-bottom:6px"></div><textarea id="itx" oninput="parseImp()" placeholder="카드 문자를 여기에 붙여넣으세요"></textarea><div id="irs"></div><div class="bar" id="ib" style="margin:8px 0 0;display:none"><button style="background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700" onclick="doImp()">선택 항목 가져오기</button></div></div>
+<div class="card" id="imp"><textarea id="itx" oninput="parseImp()" placeholder="카드 문자나 은행 내역을 여러 건 붙여넣으세요"></textarea><div id="irs"></div><div class="bar" id="ib" style="margin:8px 0 0;display:none"><button style="background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700" onclick="doImp()">선택 항목 가져오기</button></div></div>
 <div class="card" id="sum"></div>
 <div class="card" id="cat"></div>
 <div class="card" id="ce" style="display:none"></div>
@@ -91,21 +92,33 @@ function ren(i,v,k){var a=CA(k),o=a[i];v=v.trim()||o;S.tx.forEach(function(t){if
 function delCat(i,k){CA(k).splice(i,1);save();render()}
 function addCat(k){CA(k).push("새 분류");save();render()}
 function closeImp(){$("itx").value="";rows=[];$("irs").innerHTML="";$("ib").style.display="none"}
-var RU=[[/현금인출|ATM|BANK/i,"기타"],[/마트|편의점|GS25|\bCU\b|이마트|코스트코|식당|치킨|커피|카페|스타벅스|맥도날드|배달|음식|세븐|SEVEN|セブン|ローソン/i,"식비"],[/올리브영|쿠팡|아마존|다이소|백화점|쇼핑|ZARA|UNIQLO|RAKUTEN/i,"쇼핑"],[/지하철|버스|택시|교통|하이패스|주유|철도|\bJR\b/,"교통"],[/전기|한전|가스|수도|통신/,"공과금"]];
-function guess(m){var c=S.map[m];if(c&&S.cats.indexOf(c)>=0)return c;for(var i=0;i<RU.length;i++)if(RU[i][0].test(m)&&S.cats.indexOf(RU[i][1])>=0)return RU[i][1];return S.cats.indexOf("기타")>=0?"기타":S.cats[0]}
-function parseImp(){var t=$("itx").value,now=new Date();rows=[];
+var RU=[[/현금인출|ATM|BANK/i,"기타"],[/마트|편의점|GS25|\bCU\b|이마트|코스트코|식당|치킨|커피|카페|스타벅스|맥도날드|배달|음식|세븐|SEVEN|セブン|ローソン/i,"식비"],[/올리브영|쿠팡|아마존|다이소|백화점|쇼핑|ZARA|UNIQLO|RAKUTEN/i,"쇼핑"],[/지하철|버스|택시|교통|하이패스|주유|철도|\bJR\b/,"교통"],[/전기|한전|가스|수도|통신/,"공과금"],[/보험|메리츠/,"보험"],[/펀드|증권|투자/,"투자"],[/이체|송금/,"이체"]];
+function guess(m,h){var c=S.map[m],s=m+" "+(h||"");if(c&&S.cats.indexOf(c)>=0)return c;if(!/승인/.test(s)&&/(현대|우리|삼성|신한|국민|롯데|하나|BC|KB|NH)카드|카드결제|카드대금/.test(s))return"카드대금";for(var i=0;i<RU.length;i++)if(RU[i][0].test(s))return RU[i][1];return S.cats.indexOf("기타")>=0?"기타":S.cats[0]}
+function guessI(m,h){var c=S.map[m],s=m+" "+(h||"");if(c&&S.catsI.indexOf(c)>=0)return c;if(/급여|월급/.test(s))return"급여";if(/캐[시쉬]백|환급/.test(s))return"캐시백";if(/이자/.test(s))return"이자";return S.catsI.indexOf("기타 수입")>=0?"기타 수입":S.catsI[0]}
+var AM=/([\d,]+)\s*(원|엔|円)|[¥￥]\s*[\d,]+|JPY\s*[\d,]+/;
+function splitEntries(t){var out=[];
  t.split(/\[Web발신\]|\[국제발신\]|\n\s*\n/).forEach(function(c){
+  var L=c.split("\n").map(function(x){return x.trim()}).filter(Boolean);
+  if(L.filter(function(x){return AM.test(x)}).length<2){out.push(c);return}
+  var pend=[],dt="",bal=false;
+  L.forEach(function(x){var m=x.match(/^(\d{1,2})월\s*(\d{1,2})일$/);if(m){dt=m[1]+"/"+m[2];return}
+   if(/^\d{1,2}:\d{2}/.test(x)&&out.length&&!pend.length){out[out.length-1]+=" "+x;bal=true;return}
+   if(AM.test(x)){var only=!x.replace(AM,"").replace(/[+\-\u2212\s]/g,"");if(only&&bal){bal=false;return}out.push(pend.concat([x]).join(" ")+(dt?" "+dt:""));pend=[];bal=false;return}
+   pend.push(x);bal=false})});
+ return out}
+function parseImp(){var t=$("itx").value,now=new Date();rows=[];
+ splitEntries(t).forEach(function(c){
   var h=c.replace(/\s+/g," ").trim();if(!h)return;
   var h2=h.replace(/잔액\s*(?:JPY|USD|KRW|[¥￥])?\s*[\d,.]+\s*(?:원|엔|円)?/g," ");
   var a=h2.match(/([\d,]+)\s*원/),jp=h2.match(/([\d,]+)\s*(?:엔|円)|[¥￥]\s*([\d,]+)|JPY\s*([\d,]+)/);
   var raw=a?a[1]:jp?(jp[1]||jp[2]||jp[3]):null;if(!raw)return;
-  var amt=parseInt(raw.replace(/,/g,""),10);if(!amt)return;if(/취소/.test(h))amt=-amt;
+  var amt=parseInt(raw.replace(/,/g,""),10);if(!amt)return;var inc=/\+\s*[\d,]+\s*(원|엔|円)|입금|급여|환급|캐[시쉬]백/.test(h2)&&!/출금|승인|결제/.test(h2);if(/취소/.test(h)&&!inc)amt=-amt;
   var d=h.match(/(\d{1,2})\/(\d{1,2})/)||h.match(/(\d{1,2})월\s*(\d{1,2})일/),mo=d?+d[1]:now.getMonth()+1,dy=d?+d[2]:now.getDate();
   if(mo<1||mo>12)return;var y=now.getFullYear();if(mo>now.getMonth()+1)y--;
   var tm=h.match(/(\d{1,2}):(\d{2})/),cm=h.match(/([가-힣A-Za-z]{1,4})카드/),c4=h.match(/(\d{4})\s*승인/);
   var card=/SOL트래블/.test(h)?"SOL트래블":cm?cm[1]+(c4?"("+c4[1]+")":""):"";
-  var mer=h2.replace(/[\d,]+\s*(원|엔|円)|[¥￥]\s*[\d,]+|JPY\s*[\d,]+/g," ").replace(/\([A-Z]{2}\)|SOL트래블|해외승인|[()]/g," ").replace(/\d{1,2}\/\d{1,2}|\d{1,2}월\s*\d{1,2}일|\d{1,2}:\d{2}|\(\d+\)|\d+개월|\d{4}승인/g," ").replace(/[가-힣A-Za-z]{0,4}카드|승인|취소|일시불|누적|잔액|할부|님|결제|사용|\[|\]/g," ").replace(/\s+/g," ").trim().slice(0,20)||"결제";
-  rows.push({m:mer,amt:amt,j:!a,d:y+"-"+pad2(mo)+"-"+pad2(dy)+" "+(tm?pad2(+tm[1])+":"+tm[2]:"00:00"),card:card,h:h,cat:guess(mer),on:!S.seen[h]});
+  var mer=h2.replace(/[\d,]+\s*(원|엔|円)|[¥￥]\s*[\d,]+|JPY\s*[\d,]+/g," ").replace(/\([A-Z]{2}\)|SOL트래블|해외승인|[()]/g," ").replace(/\d{1,2}\/\d{1,2}|\d{1,2}월\s*\d{1,2}일|\d{1,2}:\d{2}(?::\d{2})?|\(\d+\)|\d+개월|\d{4}승인/g," ").replace(/승인/.test(h)?/[가-힣A-Za-z]{0,4}카드/g:/$^/g," ").replace(/승인|취소|일시불|누적|잔액|할부|님|결제|사용|\[|\]|[·•+]|\s-(?=\s|$)/g," ").replace(/\s+/g," ").trim().slice(0,20)||"결제";
+  rows.push({m:mer,amt:amt,inc:inc,j:!a,d:y+"-"+pad2(mo)+"-"+pad2(dy)+" "+(tm?pad2(+tm[1])+":"+tm[2]:"00:00"),card:card,h:h,cat:inc?guessI(mer,h):guess(mer,h),on:!S.seen[h]});
  });drawImp()}
 function drawImp(){var o="";rows.forEach(function(r,i){var CLs=r.inc?S.catsI:S.cats;var opts=(CLs.indexOf(r.cat)<0?CLs.concat([r.cat]):CLs).map(function(c){return'<option'+(c===r.cat?" selected":"")+'>'+esc(c)+'</option>'}).join("");
  o+='<div class="ir"><input type="checkbox" '+(r.on?"checked":"")+' onchange="rows['+i+'].on=this.checked"><span class="mm">'+esc(r.m)+'<small>'+r.d.slice(5,10)+(r.inc?" · 수입":"")+(S.seen[r.h]?" · 이미 가져옴":"")+'</small></span><b>'+money(r.amt,r.j?"JPY":"KRW")+'</b><select onchange="rows['+i+'].cat=this.value">'+opts+'</select></div>'});
@@ -114,17 +127,6 @@ function drawImp(){var o="";rows.forEach(function(r,i){var CLs=r.inc?S.catsI:S.c
 function doImp(){var n=0,last="",lj=false,ae=false;
  rows.forEach(function(r){if(!r.on)return;var CLr=r.inc?S.catsI:S.cats;if(CLr.indexOf(r.cat)<0)CLr.push(r.cat);S.tx.push({id:uid(),d:r.d,card:r.card,m:r.m,amt:r.amt,cur:r.j?"JPY":"KRW",cat:r.cat,inc:!!r.inc});S.map[r.m]=r.cat;S.seen[r.h]=1;n++;last=r.d;lj=r.j;ae=ae||!r.inc});
  if(!n)return;save();Y=+last.slice(0,4);M=+last.slice(5,7);var pi=lj?0:1;PG=PAGES[pi];S.pg=pi;save();closeImp();render()}
-var SM=null;
-if(window.claude&&claude.use){claude.use("sample").then(function(s){SM=s}).catch(function(){})}
-function shrink(f){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var s=Math.min(1,3000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no()},"image/jpeg",0.88)};im.onerror=no;im.src=u})}
-function photo(inp){var f=inp.files&&inp.files[0];inp.value="";if(!f)return;if(!SM){$("ps").textContent="이 화면에서는 사진 분석을 쓸 수 없어요. Claude 앱이나 claude.ai에서 이 페이지를 열어 주세요.";return}var st=$("ps"),n=new Date(),td=n.getFullYear()+"-"+pad2(n.getMonth()+1)+"-"+pad2(n.getDate());
- st.textContent="사진을 읽는 중…";
- var pr='첨부 사진은 영수증, 급여명세서, 카드 사용내역, 은행 앱 입출금 내역 캡처 같은 금전 기록입니다. 은행 입출금 내역 캡처이면 보이는 거래를 모두 한 건씩 넣으세요: 돈이 들어온 줄(+)은 inc:true, 나간 줄(-)은 inc:false이고 amt는 부호 없는 양수입니다. 줄 오른쪽 아래의 잔액은 무시하세요. 날짜는 위의 날짜 머리글(예: 11월 25일)을 쓰고 연도가 없으면 '+td.slice(0,4)+'년으로 하세요. 시각은 t에 HH:MM으로 넣고, m에는 거래 상대나 메모를 원문 그대로 쓰세요. 카드대금 결제는 "카드대금", 보험료는 "보험", 펀드·투자는 "투자", 계좌이체는 "이체", 급여는 "급여", 캐시백·환급은 "캐시백"처럼 분류하세요(기존 분류에 없으면 새로 만드세요). 거래를 읽어 JSON 배열만 답하세요(설명, 코드블록 금지). 원소 형식: {"d":"YYYY-MM-DD","t":"HH:MM 또는 빈 문자열","m":"가맹점 또는 항목명","amt":숫자,"cur":"JPY"또는"KRW","inc":true또는false,"cat":"분류"}. 규칙: 수입이면 inc:true, 지출이면 inc:false. 급여명세서는 지급 항목(수당 등)을 inc:true 양수로, 공제 항목(세금·보험·사택공제 등)을 inc:true 음수로 넣고 합계 행과 금액 없는 항목은 제외하세요. 영수증은 품목이 아니라 총액 한 건으로 넣으세요. 令和8년은 2026년입니다. 날짜를 알 수 없으면 '+td+'를 쓰세요. 통화는 사진의 표기(円,¥,엔은 JPY, 원은 KRW)로 판단하고 모르면 '+PG.cur+'로 하세요. 분류는 다음 중 가장 맞는 것을 쓰고, 맞는 게 없으면 짧은 새 이름을 쓰세요. 지출 분류: '+S.cats.join(", ")+'. 수입 분류: '+S.catsI.join(", ")+'. 현재 보던 화면은 '+PG.n+'입니다.';
- shrink(f).then(function(b){return SM.json(pr,{images:[b],cache:false})}).then(function(r){
-  var a=Array.isArray(r)?r:(r&&r.items)||[];
-  rows=a.filter(function(x){return x&&+x.amt}).map(function(x){var j=x.cur!=="KRW",amt=x.inc?Math.round(+x.amt):Math.abs(Math.round(+x.amt)),m=String(x.m||"").slice(0,30),d=(/^\d{4}-\d{2}-\d{2}/.test(x.d||"")?x.d.slice(0,10):td)+" "+(/^\d{1,2}:\d{2}/.test(x.t||"")?pad2(+x.t.split(":")[0])+":"+x.t.split(":")[1].slice(0,2):"00:00"),h="p|"+d+"|"+m+"|"+amt+"|"+(j?"J":"K");return{m:m,amt:amt,j:j,inc:!!x.inc,d:d,card:"",h:h,cat:x.cat?String(x.cat).slice(0,12):guess(m),on:!S.seen[h]}});
-  st.textContent=rows.length?"읽은 내역을 확인하고 아래 버튼을 누르세요":"내역을 찾지 못했어요";drawImp()
- }).catch(function(e){st.textContent=e&&e.code==="not_granted"?"사진 분석 권한이 거절되었어요":"사진을 읽지 못했어요. 다시 시도해 주세요"})}
 function bk(){var c=$("bk");if(c.style.display==="none"){$("bkt").value=JSON.stringify(S);$("bkm").textContent="";c.style.display=""}else c.style.display="none"}
 function bkCopy(){var t=$("bkt");t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}$("bkm").textContent=ok?"복사했어요":"내용을 길게 눌러 직접 복사해 주세요"}
 function bkRestore(){try{var o=JSON.parse($("bkt").value);if(!o||!Array.isArray(o.tx)||!Array.isArray(o.cats))throw 0;S=o;S.seen=S.seen||{};S.map=S.map||{};S.catsI=S.catsI||["급여"];save();$("bk").style.display="none";render()}catch(e){$("bkm").textContent="내용을 읽지 못했어요. 백업 내용을 그대로 붙여넣어 주세요"}}
@@ -167,6 +169,5 @@ var tx0=0,ty0=0,sk=true,cf=null,CL=[];
 document.addEventListener("touchstart",function(e){tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;sk=!!e.target.closest("textarea,input,select,.pad")},{passive:true});
 document.addEventListener("touchend",function(e){if(edit||sk)return;var dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)mv(dx<0?1:-1)},{passive:true});
 render();
-if(!window.claude)$("pb").style.display="none";
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 </script></body></html>
