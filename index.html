@@ -8,7 +8,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--card:#222426;--tx:#ececea;--mu:#9a9a94;--ln:#383a3d;--ac:#6f9ff0;--ac2:#243247;--dg:#ef8a78}}
 :root[data-theme="dark"]{--bg:#17181a;--card:#222426;--tx:#ececea;--mu:#9a9a94;--ln:#383a3d;--ac:#6f9ff0;--ac2:#243247;--dg:#ef8a78}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding-bottom:calc(125px + env(safe-area-inset-bottom,0px))}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))}
 .top{position:sticky;top:0;background:var(--bg);padding:6px 10px;z-index:5}
 .yr{display:flex;align-items:center;justify-content:space-between}.yr b{font-size:18px}.yr button{border:0;background:none;color:var(--ac);font-size:20px;padding:2px 14px}
 .card{margin:10px 10px 0;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px}
@@ -32,7 +32,7 @@ select,input.e{border:1px solid var(--ln);background:var(--bg);color:var(--tx);b
 .disp{font-size:12px;color:var(--mu);padding:0 2px 4px}
 .row{display:flex;gap:6px}.row input,.row select{flex:1;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:8px;padding:7px 9px;font-size:16px;min-width:0}
 .row select{flex:none}.row button{border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:8px;padding:0 14px;font:inherit}.row .ok{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
-body{font-size:17px}.yr b{font-size:21px}.tabs button{font-size:15px;padding:10px 0}.tt div{font-size:13px}.tt b{font-size:15px}.cc .s{font-size:17px}.cc .s span{font-size:16px}th,td{font-size:16px}textarea{font-size:16px}select,input.e{font-size:15px}.ir{font-size:15px}.disp{font-size:14px}.xs{font-size:15px}#tot .xs{font-size:13px}.ct{font-size:14px}.row input,.row select{font-size:17px}
+body{font-size:19px}.yr b{font-size:24px}.tabs button{font-size:17px;padding:11px 0}.tt{flex-wrap:wrap}.tt div{font-size:15px;flex:1 1 auto;white-space:nowrap}.tt b{font-size:17px}.cc .s{font-size:19px}.cc .s span{display:block;margin:2px 0 0;font-size:18px}th,td{font-size:18px}textarea{font-size:18px}select,input.e{font-size:17px}.ir{font-size:17px}.disp{font-size:16px}.xs{font-size:17px}#tot .xs{font-size:14px}.ct{font-size:16px}.row input,.row select{font-size:19px}.bar button{font-size:18px}
 </style></head><body>
 <div class="top"><div class="tabs" id="tabs"></div><div class="yr" id="yr"><button onclick="mv(-1)">◀</button><b id="yl"></b><button onclick="mv(1)">▶</button></div></div>
 <div class="card" id="imp"><textarea id="itx" oninput="parseImp()" placeholder="카드 문자나 은행 내역을 여러 건 붙여넣으세요"></textarea><div id="irs"></div><div class="bar" id="ib" style="margin:8px 0 0;display:none"><button style="background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700" onclick="doImp()">선택 항목 가져오기</button></div></div>
@@ -43,6 +43,7 @@ body{font-size:17px}.yr b{font-size:21px}.tabs button{font-size:15px;padding:10p
 <div id="tot" style="display:none"></div>
 <div class="card" id="bk" style="display:none"><div style="font-size:13px;color:var(--mu);margin-bottom:6px">백업: 아래 내용을 복사해 두세요. 복원: 다른 기기·앱의 이 칸에 붙여넣고 복원을 누르세요(현재 데이터는 덮어써져요).</div><textarea id="bkt" style="height:110px"></textarea><div class="bar" style="margin:8px 0 0"><button onclick="bkCopy()">복사</button><button onclick="bkRestore()">복원</button><button onclick="$('bk').style.display='none'">닫기</button></div><div id="bkm" style="font-size:13px;color:var(--mu);margin-top:6px"></div></div>
 <div class="bar" id="bb"><button onclick="toggleEdit()" id="eb">분류 편집</button><button onclick="bk()">백업·복원</button></div>
+<div class="bar" id="bb2"><button onclick="zm(-1)">글자 작게 −</button><button onclick="zm(1)">글자 크게 +</button></div><div style="text-align:center;color:var(--mu);font-size:13px;margin:0 0 8px">버전 5</div>
 <div class="pad" id="pad"><div class="disp" id="tg"></div>
 <div class="row"><select id="pc"></select><input id="pm" placeholder="가맹점·메모"></div>
 <div class="row" style="margin-top:5px"><input id="pa" inputmode="numeric" placeholder="금액 (엔)" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter')ok()"><select id="pt" onchange="ptChg()"><option value="0">지출</option><option value="1">수입</option></select><input id="pu" type="hidden" value="JPY"><button id="dl" onclick="delE()" style="color:var(--dg)">삭제</button><button class="ok" id="okb" onclick="ok()">추가</button></div></div>
@@ -127,6 +128,10 @@ function drawImp(){var o="";rows.forEach(function(r,i){var CLs=r.inc?S.catsI:S.c
 function doImp(){var n=0,last="",lj=false,ae=false;
  rows.forEach(function(r){if(!r.on)return;var CLr=r.inc?S.catsI:S.cats;if(CLr.indexOf(r.cat)<0)CLr.push(r.cat);S.tx.push({id:uid(),d:r.d,card:r.card,m:r.m,amt:r.amt,cur:r.j?"JPY":"KRW",cat:r.cat,inc:!!r.inc});S.map[r.m]=r.cat;S.seen[r.h]=1;n++;last=r.d;lj=r.j;ae=ae||!r.inc});
  if(!n)return;save();Y=+last.slice(0,4);M=+last.slice(5,7);var pi=lj?0:1;PG=PAGES[pi];S.pg=pi;save();closeImp();render()}
+var ZS=[1,1.15,1.3,1.5,1.7],ZI=null;
+function zi(){if(ZI!=null)return ZI;try{var v=localStorage.getItem("ledger_z");ZI=v==null?1:+v}catch(e){ZI=1}return ZI}
+function applyZ(){document.body.style.zoom=ZS[zi()]}
+function zm(d){ZI=Math.max(0,Math.min(ZS.length-1,zi()+d));try{localStorage.setItem("ledger_z",String(ZI))}catch(e){}applyZ()}
 function bk(){var c=$("bk");if(c.style.display==="none"){$("bkt").value=JSON.stringify(S);$("bkm").textContent="";c.style.display=""}else c.style.display="none"}
 function bkCopy(){var t=$("bkt");t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}$("bkm").textContent=ok?"복사했어요":"내용을 길게 눌러 직접 복사해 주세요"}
 function bkRestore(){try{var o=JSON.parse($("bkt").value);if(!o||!Array.isArray(o.tx)||!Array.isArray(o.cats))throw 0;S=o;S.seen=S.seen||{};S.map=S.map||{};S.catsI=S.catsI||["급여"];save();$("bk").style.display="none";render()}catch(e){$("bkm").textContent="내용을 읽지 못했어요. 백업 내용을 그대로 붙여넣어 주세요"}}
@@ -168,6 +173,6 @@ function render(){
 var tx0=0,ty0=0,sk=true,cf=null,CL=[];
 document.addEventListener("touchstart",function(e){tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;sk=!!e.target.closest("textarea,input,select,.pad")},{passive:true});
 document.addEventListener("touchend",function(e){if(edit||sk)return;var dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)mv(dx<0?1:-1)},{passive:true});
-render();
+applyZ();render();
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 </script></body></html>
