@@ -34,6 +34,7 @@ select,input.e{border:1px solid var(--ln);background:var(--bg);color:var(--tx);b
 .row select{flex:none}.row button{border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:8px;padding:0 14px;font:inherit}.row .ok{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
 body{font-size:19px}.yr b{font-size:24px}.tabs button{font-size:17px;padding:11px 0}.tt{flex-wrap:wrap}.tt div{font-size:15px;flex:1 1 auto;white-space:nowrap}.tt b{font-size:17px}.cc .s{font-size:19px}.cc .s span{display:block;margin:2px 0 0;font-size:18px}th,td{font-size:18px}textarea{font-size:18px}select,input.e{font-size:17px}.ir{font-size:17px}.disp{font-size:16px}.xs{font-size:17px}#tot .xs{font-size:14px}.ct{font-size:16px}.row input,.row select{font-size:19px}.bar button{font-size:18px}
 .cg{grid-template-columns:1fr 1fr 1fr;gap:0 10px}.cc .s{font-size:17px}.cc .s span{font-size:16px;overflow-wrap:anywhere}.x3>div:nth-child(4n){border-right:1px solid var(--ln)}.x3>div:nth-child(3n){border-right:0}.x3>div:nth-last-child(-n+4){border-bottom:1px solid var(--ln)}.x3>div:nth-last-child(-n+3){border-bottom:0}
+.xd{gap:1px;background:var(--ln)}.xd>div{border:0!important}.xd .hd,.xd .yb{background:var(--card)}.xd .hd{background:var(--ac2)}
 </style></head><body>
 <div class="top"><div class="tabs" id="tabs"></div><div class="yr" id="yr"><button onclick="mv(-1)">◀</button><b id="yl"></b><button onclick="mv(1)">▶</button></div></div>
 <div class="card" id="imp"><textarea id="itx" oninput="parseImp()" placeholder="카드 문자나 은행 내역을 여러 건 붙여넣으세요"></textarea><div id="irs"></div><div class="bar" id="ib" style="margin:8px 0 0;display:none"><button style="background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700" onclick="doImp()">선택 항목 가져오기</button></div></div>
@@ -44,7 +45,7 @@ body{font-size:19px}.yr b{font-size:24px}.tabs button{font-size:17px;padding:11p
 <div id="tot" style="display:none"></div>
 <div class="card" id="bk" style="display:none"><div style="font-size:13px;color:var(--mu);margin-bottom:6px">백업: 아래 내용을 복사해 두세요. 복원: 다른 기기·앱의 이 칸에 붙여넣고 복원을 누르세요(현재 데이터는 덮어써져요).</div><textarea id="bkt" style="height:110px"></textarea><div class="bar" style="margin:8px 0 0"><button onclick="bkCopy()">복사</button><button onclick="bkRestore()">복원</button><button onclick="$('bk').style.display='none'">닫기</button></div><div id="bkm" style="font-size:13px;color:var(--mu);margin-top:6px"></div></div>
 <div class="bar" id="bb"><button onclick="toggleEdit()" id="eb">분류 편집</button><button onclick="bk()">백업·복원</button></div>
-<div class="bar" id="bb2"><button onclick="zm(-1)">글자 작게 −</button><button onclick="zm(1)">글자 크게 +</button></div><div style="text-align:center;color:var(--mu);font-size:13px;margin:0 0 8px">버전 7</div>
+<div class="bar" id="bb2"><button onclick="zm(-1)">글자 작게 −</button><button onclick="zm(1)">글자 크게 +</button></div><div style="text-align:center;color:var(--mu);font-size:13px;margin:0 0 8px">버전 8</div>
 <div class="pad" id="pad"><div class="disp" id="tg"></div>
 <div class="row"><select id="pc"></select><input id="pm" placeholder="가맹점·메모"></div>
 <div class="row" style="margin-top:5px"><input id="pa" inputmode="numeric" placeholder="금액 (엔)" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter')ok()"><select id="pt" onchange="ptChg()"><option value="수입">수입</option><option value="고정지출">고정지출</option><option value="지출" selected>지출</option><option value="사후정산">사후정산</option></select><input id="pu" type="hidden" value="JPY"><button id="dl" onclick="delE()" style="color:var(--dg)">삭제</button><button class="ok" id="okb" onclick="ok()">추가</button></div></div>
@@ -65,9 +66,11 @@ function load(){var s=null,o=null;
    Object.keys(o.data[k]).forEach(function(id){o.data[k][id].forEach(function(e){s.tx.push({id:uid(),d:d,card:"",m:nm[id]||"",amt:isJ(e)?e.j:e,cur:isJ(e)?"JPY":"KRW",cat:cn[id]||"기타"})})})});
   s.seen=o.seen||{};Object.keys(o.map||{}).forEach(function(m){if(cn[o.map[m]])s.map[m]=cn[o.map[m]]})}
  return s}
-var TYPES=["수입","고정지출","지출","사후정산"],now=new Date(),Y=now.getFullYear(),M=now.getMonth()+1,ed=null,edit=false,rows=[],S=mig(load());
-S.seen=S.seen||{};S.map=S.map||{};
-function normI(){S.map=S.map||{};var L=S.ct["수입"],i=L.indexOf("기타 수입"),j=L.indexOf("기타수입");if(i>=0){if(j>=0)L.splice(i,1);else L[i]="기타수입";S.tx.forEach(function(t){if(t.cat==="기타 수입"&&t.type==="수입")t.cat="기타수입"})}else if(j<0)L.push("기타수입");Object.keys(S.map).forEach(function(k){if(S.map[k]==="수입|기타 수입")S.map[k]="수입|기타수입"});save()}
+var TYPES=[],now=new Date(),Y=now.getFullYear(),M=now.getMonth()+1,ed=null,edit=false,rows=[],S=mig2(load());
+S.seen=S.seen||{};S.map=S.map||{};TYPES=S.types;
+function mig2(o){o=mig(o);if(!o.types){o.types=["수입","고정지출","지출","사후정산","환전"];if(!o.ct["환전"])o.ct["환전"]=["환전"]}
+ if(!o.roles)o.roles={inc:"수입",fix:"고정지출"};o.types.forEach(function(k){o.ct[k]=o.ct[k]||[]});return o}
+function normI(){S.map=S.map||{};var L=S.ct[S.roles.inc];if(!L)return;var i=L.indexOf("기타 수입"),j=L.indexOf("기타수입");if(i>=0){if(j>=0)L.splice(i,1);else L[i]="기타수입";S.tx.forEach(function(t){if(t.cat==="기타 수입"&&t.type===S.roles.inc)t.cat="기타수입"})}else if(j<0)L.push("기타수입");Object.keys(S.map).forEach(function(k){if(S.map[k]===S.roles.inc+"|기타 수입")S.map[k]=S.roles.inc+"|기타수입"});save()}
 normI();
 if(!S.v3){S.v3=1;var q0=S.pg==null?0:S.pg;S.pg=q0>3?2:q0>1?1:0}
 var PAGES=[{n:"일본",cur:"JPY"},{n:"한국",cur:"KRW"},{n:"Total",cur:"JPY",total:true}],PG=PAGES[S.pg==null?0:S.pg]||PAGES[0];
@@ -98,16 +101,34 @@ function setPg(i){PG=PAGES[i];S.pg=i;save();cf=null;ed=null;clr();render()}
 
 function ptChg(){$("pc").value="";render()}
 function ren(i,v,k){var T=TYPES[k],a=S.ct[T],o=a[i];v=v.trim()||o;S.tx.forEach(function(t){if(t.cat===o&&t.type===T)t.cat=v});a[i]=v;save();render()}
+function renT(i,v){v=v.trim();var o=TYPES[i];if(!v||v===o||TYPES.indexOf(v)>=0){render();return}
+ TYPES[i]=v;S.ct[v]=S.ct[o];delete S.ct[o];S.tx.forEach(function(t){if(t.type===o)t.type=v});
+ Object.keys(S.map).forEach(function(m){var s=S.map[m];if(s.indexOf(o+"|")===0)S.map[m]=v+s.slice(o.length)});
+ if(S.roles.inc===o)S.roles.inc=v;if(S.roles.fix===o)S.roles.fix=v;if(!S.roles.inc&&v==="수입")S.roles.inc=v;if(!S.roles.fix&&v==="고정지출")S.roles.fix=v;
+ if(cf&&cf.indexOf(o+"|")===0)cf=null;save();render()}
+function delT(i){if(TYPES.length<2)return;var o=TYPES[i],to=(TYPES.indexOf("지출")>=0&&o!=="지출")?"지출":TYPES.filter(function(k){return k!==o})[0];
+ S.tx.forEach(function(t){if(t.type===o){t.type=to;var L=S.ct[to];if(L.indexOf(t.cat)<0)L.push(t.cat)}});
+ TYPES.splice(i,1);delete S.ct[o];Object.keys(S.map).forEach(function(m){if(S.map[m].indexOf(o+"|")===0)delete S.map[m]});
+ if(S.roles.inc===o)S.roles.inc=null;if(S.roles.fix===o)S.roles.fix=null;cf=null;save();render()}
+function addT(){var n="새 큰분류",x=n,k=1;while(TYPES.indexOf(x)>=0)x=n+(++k);TYPES.push(x);S.ct[x]=[];save();render()}
 function delCat(i,k){S.ct[TYPES[k]].splice(i,1);save();render()}
 function addCat(k){S.ct[TYPES[k]].push("새 분류");save();render()}
 function closeImp(){$("itx").value="";rows=[];$("irs").innerHTML="";$("ib").style.display="none"}
-var RU=[[/현금인출|ATM|BANK/i,"기타"],[/마트|편의점|GS25|\bCU\b|이마트|코스트코|식당|치킨|커피|카페|스타벅스|맥도날드|배달|음식|세븐|SEVEN|セブン|ローソン/i,"식비"],[/올리브영|쿠팡|아마존|다이소|백화점|쇼핑|ZARA|UNIQLO|RAKUTEN/i,"쇼핑"],[/지하철|버스|택시|교통|하이패스|주유|철도|\bJR\b/,"교통"],[/전기|한전|가스|수도|통신/,"공과금"],[/보험|메리츠/,"보험"],[/펀드|증권|투자/,"투자"],[/이체|송금/,"이체"]];
-function guessT(m,h,inc){var s=m+" "+(h||""),k=S.map[m],c,p;
- if(k&&k.indexOf("|")>0){p=k.split("|");if(S.ct[p[0]]&&(p[0]==="수입")===inc)return[p[0],p.slice(1).join("|")]}
- if(inc){c=/급여|월급/.test(s)?"급여":/캐[시쉬]백|환급/.test(s)?"캐시백":/이자/.test(s)?"이자":"기타수입";return["수입",c]}
- if(!/승인/.test(s)&&/(현대|우리|삼성|신한|국민|롯데|하나|BC|KB|NH)카드|카드결제|카드대금/.test(s))c="카드대금";
- else{c="기타";for(var i=0;i<RU.length;i++)if(RU[i][0].test(s)){c=RU[i][1];break}}
- return[S.ct["고정지출"].indexOf(c)>=0?"고정지출":S.ct["사후정산"].indexOf(c)>=0?"사후정산":"지출",c]}
+var RU=[[/환전|환율|\bFX\b|EXCHANGE/i,"환전","환전"],[/현금인출|ATM|BANK/i,"지출","기타"],[/월세|관리비|家賃|管理費/,"고정지출","월세"],[/\bKT\b|\bSKT\b|LG\s?U\+|통신|ドコモ|ソフトバンク|楽天モバイル/i,"고정지출","통신비"],[/넷플릭스|NETFLIX|유튜브|YOUTUBE|스포티파이|SPOTIFY|APPLE\.COM|디즈니|티빙|웨이브|구독/i,"고정지출","구독"],[/전기|한전|가스|수도|공과금|電気|ガス|水道/,"고정지출","공과금"],[/보험|메리츠|삼성화재|현대해상|DB손해|생명/,"고정지출","보험"],[/마트|편의점|GS25|\bCU\b|이마트|코스트코|식당|치킨|커피|카페|스타벅스|맥도날드|배달|음식|세븐|SEVEN|セブン|ローソン|ファミリー|ラーメン|すき家|吉野家|스시|이자카야|롯데리아|버거|맘스터치|베이커리|빵|파리바게|던킨|투썸|이디야|메가커피|컴포즈|요기요|쿠팡이츠|우버이츠/i,"지출","식비"],[/올리브영|쿠팡|아마존|AMAZON|다이소|백화점|쇼핑|ZARA|UNIQLO|ユニクロ|RAKUTEN|楽天|무신사|11번가|G마켓|돈키호테|ドン・キホーテ|ロフト|LOFT/i,"지출","쇼핑"],[/지하철|버스|택시|교통|하이패스|주유|철도|\bJR\b|코레일|SUICA|PASMO|ICOCA|스이카|파스모|이코카|KTX|카카오T/i,"지출","교통"],[/펀드|증권|투자/,"지출","투자"],[/이체|송금/,"지출","이체"],[/정산|더치/,"사후정산","정산"]];
+function nm(s){return String(s).toLowerCase().replace(/[\s·.\-_()\[\],]/g,"")}
+function fixT(t){return TYPES.indexOf(t)>=0?t:(TYPES.indexOf("지출")>=0?"지출":TYPES[0])}
+function typeFor(c,d){for(var i=0;i<TYPES.length;i++){var k=TYPES[i];if(k!==S.roles.inc&&S.ct[k].indexOf(c)>=0)return k}return fixT(d)}
+function hist(m,inc){var mn=nm(m);if(mn.length<2)return null;var L=S.tx.slice().sort(function(a,b){return a.d<b.d?1:-1});
+ for(var i=0;i<L.length;i++){var t=L[i];if((t.type===S.roles.inc)!==inc||!t.m||t.m===t.cat)continue;var tn=nm(t.m);if(tn.length<2||tn==="결제"||tn==="기타")continue;
+  if(tn===mn||(mn.length>=3&&tn.indexOf(mn)>=0)||(tn.length>=3&&mn.indexOf(tn)>=0))return[t.type,t.cat]}
+ return null}
+function guessT(m,h,inc){var s=m+" "+(h||""),k=S.map[m],c,p,I=S.roles.inc;
+ if(k&&k.indexOf("|")>0){p=k.split("|");if(S.ct[p[0]]&&(p[0]===I)===inc)return[p[0],p.slice(1).join("|")]}
+ p=hist(m,inc);if(p&&S.ct[p[0]])return p;
+ if(inc){c=/급여|월급/.test(s)?"급여":/캐[시쉬]백|환급/.test(s)?"캐시백":/이자/.test(s)?"이자":"기타수입";return[(I&&S.ct[I])?I:fixT("수입"),c]}
+ if(!/승인/.test(s)&&/(현대|우리|삼성|신한|국민|롯데|하나|BC|KB|NH)카드|카드결제|카드대금/.test(s))return[typeFor("카드대금","사후정산"),"카드대금"];
+ for(var i=0;i<RU.length;i++)if(RU[i][0].test(s))return[typeFor(RU[i][2],RU[i][1]),RU[i][2]];
+ return[typeFor("기타","지출"),"기타"]}
 
 var AM=/([\d,]+)\s*(원|엔|円)|[¥￥]\s*[\d,]+|JPY\s*[\d,]+/;
 function splitEntries(t){var out=[];
@@ -147,43 +168,49 @@ function applyZ(){document.body.style.zoom=ZS[zi()]}
 function zm(d){ZI=Math.max(0,Math.min(ZS.length-1,zi()+d));try{localStorage.setItem("ledger_z",String(ZI))}catch(e){}applyZ()}
 function bk(){var c=$("bk");if(c.style.display==="none"){$("bkt").value=JSON.stringify(S);$("bkm").textContent="";c.style.display=""}else c.style.display="none"}
 function bkCopy(){var t=$("bkt");t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}$("bkm").textContent=ok?"복사했어요":"내용을 길게 눌러 직접 복사해 주세요"}
-function bkRestore(){try{var o=JSON.parse($("bkt").value);if(!o||!Array.isArray(o.tx))throw 0;S=mig(o);S.seen=S.seen||{};normI();S.map=S.map||{};save();$("bk").style.display="none";render()}catch(e){$("bkm").textContent="내용을 읽지 못했어요. 백업 내용을 그대로 붙여넣어 주세요"}}
+function bkRestore(){try{var o=JSON.parse($("bkt").value);if(!o||!Array.isArray(o.tx))throw 0;S=mig2(o);TYPES=S.types;S.seen=S.seen||{};S.map=S.map||{};normI();save();$("bk").style.display="none";render()}catch(e){$("bkm").textContent="내용을 읽지 못했어요. 백업 내용을 그대로 붙여넣어 주세요"}}
 function tabs(){$("tabs").innerHTML=PAGES.map(function(p,i){return'<button class="'+(p===PG?"on":"")+'" onclick="setPg('+i+')">'+p.n+'</button>'}).join("")}
 function renderTotal(){
  tabs();["imp","sum","cat","tb","ce","bb","pad","yr"].forEach(function(i){$(i).style.display="none"});$("tot").style.display="";
- var h="";
+ var h="",I=S.roles.inc,F=S.roles.fix,ot=TYPES.filter(function(k){return k!==I&&k!==F});
  [["JPY","일본 (엔)"],["KRW","한국 (원)"]].forEach(function(u){var cur=u[0],yy={},cs={};TYPES.forEach(function(k){cs[k]={}});
-  S.tx.forEach(function(t){if(t.cur!==cur)return;var y=t.d.slice(0,4),k=cs[t.type]?t.type:"지출";yy[y]=yy[y]||{"수입":0,"고정지출":0,"지출":0,"사후정산":0};yy[y][k]+=t.amt;cs[k][t.cat]=(cs[k][t.cat]||0)+t.amt});
+  S.tx.forEach(function(t){if(t.cur!==cur)return;var y=t.d.slice(0,4),k=cs[t.type]?t.type:fixT("지출");yy[y]=yy[y]||{};yy[y][k]=(yy[y][k]||0)+t.amt;cs[k][t.cat]=(cs[k][t.cat]||0)+t.amt});
   var ys=Object.keys(yy).sort().reverse();if(!ys.length)return;
-  var T={"수입":0,"고정지출":0,"지출":0,"사후정산":0};ys.forEach(function(y){TYPES.forEach(function(k){T[k]+=yy[y][k]})});
+  var T={};ys.forEach(function(y){TYPES.forEach(function(k){T[k]=(T[k]||0)+(yy[y][k]||0)})});
   var R=[["전체",T]].concat(ys.map(function(y){return[y.slice(2)+"년",yy[y]]}));
   function cell(n){return'<div class="yb">'+money(n,cur)+'</div>'}
-  var g1='<div class="xs"><div class="hd">기간</div><div class="hd">수입</div><div class="hd">고정지출</div><div class="hd">잔고</div>'+R.map(function(r){return'<div class="hd">'+r[0]+'</div>'+cell(r[1]["수입"])+cell(r[1]["고정지출"])+cell(r[1]["수입"]-r[1]["고정지출"])}).join("")+'</div>';
-  var g2='<div class="xs x3" style="grid-template-columns:54px 1fr 1fr"><div class="hd">기간</div><div class="hd">지출</div><div class="hd">사후정산</div>'+R.map(function(r){return'<div class="hd">'+r[0]+'</div>'+cell(r[1]["지출"])+cell(r[1]["사후정산"])}).join("")+'</div>';
-  function cl(o,t){var k=Object.keys(o).sort(function(a,b){return Math.abs(o[b])-Math.abs(o[a])});return k.length?'<div class="ct">'+t+'</div><div class="cg">'+k.map(function(c){return'<div class="cc"><div class="s">'+esc(c)+'<span>'+money(o[c],cur)+'</span></div></div>'}).join("")+'</div>':""}
-  h+='<div class="card"><b>'+u[1]+'</b><div style="margin-top:8px">'+g1+'</div><div style="margin-top:8px">'+g2+'</div>'+TYPES.map(function(k){return cl(cs[k],k+" 분류 합계")}).join("")+'</div>'});
+  function grid(cols,rowf){return'<div class="xs xd" style="grid-template-columns:54px repeat('+cols.length+',1fr)"><div class="hd">기간</div>'+cols.map(function(c){return'<div class="hd">'+esc(c)+'</div>'}).join("")+R.map(function(r){return'<div class="hd">'+r[0]+'</div>'+rowf(r[1])}).join("")+'</div>'}
+  var rf=[I,F].filter(Boolean);
+  var g1=grid(rf.concat(["잔고"]),function(v){return rf.map(function(k){return cell(v[k]||0)}).join("")+cell((v[I]||0)-(v[F]||0))});
+  var g2=ot.length?grid(ot,function(v){return ot.map(function(k){return cell(v[k]||0)}).join("")}):"";
+  function cl(o,t){var k=Object.keys(o).sort(function(a,b){return Math.abs(o[b])-Math.abs(o[a])});return k.length?'<div class="ct">'+esc(t)+'</div><div class="cg">'+k.map(function(c){return'<div class="cc"><div class="s">'+esc(c)+'<span>'+money(o[c],cur)+'</span></div></div>'}).join("")+'</div>':""}
+  h+='<div class="card"><b>'+u[1]+'</b><div style="margin-top:8px">'+g1+'</div>'+(g2?'<div style="margin-top:8px">'+g2+'</div>':"")+TYPES.map(function(k){return cl(cs[k],k+" 분류 합계")}).join("")+'</div>'});
  $("tot").innerHTML=h||'<div class="card" style="color:var(--mu)">내역이 없어요</div>'}
 function render(){
  if(PG.total){renderTotal();return}
  ["imp","bb","pad","yr"].forEach(function(i){$(i).style.display=""});$("tot").style.display="none";
  $("yl").textContent=Y+"년 "+M+"월";
+ var I=S.roles.inc,F=S.roles.fix;
  var L=S.tx.filter(function(t){return t.d.slice(0,7)===ym()&&t.cur===PG.cur}).sort(function(a,b){return a.d<b.d?1:-1}),tot={},by={};
  TYPES.forEach(function(k){tot[k]=0;by[k]={}});
- L.forEach(function(t){var k=by[t.type]?t.type:"지출";tot[k]+=t.amt;by[k][t.cat]=(by[k][t.cat]||0)+t.amt});
- function bx(l,v){return'<div>'+l+'<b>'+money(v,PG.cur)+'</b></div>'}
- $("sum").innerHTML='<div class="tt">'+bx("수입",tot["수입"])+bx("고정지출",tot["고정지출"])+bx("잔고",tot["수입"]-tot["고정지출"])+'</div><div class="tt">'+bx("지출",tot["지출"])+bx("사후정산",tot["사후정산"])+'</div>';$("sum").style.display="";
+ L.forEach(function(t){var k=by[t.type]?t.type:fixT("지출");tot[k]+=t.amt;by[k][t.cat]=(by[k][t.cat]||0)+t.amt});
+ function bx(l,v){return'<div>'+esc(l)+'<b>'+money(v,PG.cur)+'</b></div>'}
+ var r1=(I?bx(I,tot[I]||0):"")+(F?bx(F,tot[F]||0):"")+bx("잔고",(tot[I]||0)-(tot[F]||0)),r2=TYPES.filter(function(k){return k!==I&&k!==F}).map(function(k){return bx(k,tot[k])}).join("");
+ $("sum").innerHTML='<div class="tt">'+r1+'</div>'+(r2?'<div class="tt">'+r2+'</div>':"");$("sum").style.display="";
  CL=[];var h="";
  TYPES.forEach(function(k){var cs=Object.keys(by[k]).filter(function(c){return by[k][c]});if(!cs.length)return;
-  h+='<div class="ct" style="'+(h?"":"margin-top:0")+'">'+k+'</div><div class="cg">'+cs.map(function(c){CL.push(k+"|"+c);return'<div class="cc"><div class="s" onclick="setCf('+(CL.length-1)+')" style="cursor:pointer;'+(cf===k+"|"+c?"color:var(--ac)":"")+'">'+esc(c)+'<span>'+money(by[k][c],PG.cur)+'</span></div></div>'}).join("")+'</div>'});
+  h+='<div class="ct" style="'+(h?"":"margin-top:0")+'">'+esc(k)+'</div><div class="cg">'+cs.map(function(c){CL.push(k+"|"+c);return'<div class="cc"><div class="s" onclick="setCf('+(CL.length-1)+')" style="cursor:pointer;'+(cf===k+"|"+c?"color:var(--ac)":"")+'">'+esc(c)+'<span>'+money(by[k][c],PG.cur)+'</span></div></div>'}).join("")+'</div>'});
  $("cat").innerHTML=h;$("cat").style.display=h?"block":"none";
  var LF=cf?L.filter(function(x){return x.type+"|"+x.cat===cf}):L;
  var t=(cf?'<div style="padding:4px 12px 8px;font-size:15px;color:var(--ac)">'+esc(cf.replace("|"," · "))+' 내역만 표시 · 분류를 다시 누르면 전체</div>':"")+'<table><tr><th>날짜</th><th>가맹점</th><th class="r">금액</th><th>분류</th></tr>';
- LF.forEach(function(x){var ni=x.type==="수입";t+='<tr class="'+(ed===x.id?"sel":"")+'" onclick="editT(\''+x.id+'\')"><td>'+parseInt(x.d.slice(8,10),10)+'일</td><td class="mc">'+esc(x.m)+'</td><td class="r"'+(ni?' style="color:var('+(x.amt<0?"--dg":"--ac")+')"':'')+'>'+(ni&&x.amt>0?"+":"")+money(x.amt,x.cur)+'</td><td>'+esc(x.cat)+'<small style="display:block;color:var(--mu);font-size:13px">'+esc(x.type)+'</small></td></tr>'});
+ LF.forEach(function(x){var ni=x.type===I;t+='<tr class="'+(ed===x.id?"sel":"")+'" onclick="editT(\''+x.id+'\')"><td>'+parseInt(x.d.slice(8,10),10)+'일</td><td class="mc">'+esc(x.m)+'</td><td class="r"'+(ni?' style="color:var('+(x.amt<0?"--dg":"--ac")+')"':'')+'>'+(ni&&x.amt>0?"+":"")+money(x.amt,x.cur)+'</td><td>'+esc(x.cat)+'<small style="display:block;color:var(--mu);font-size:13px">'+esc(x.type)+'</small></td></tr>'});
  $("tb").innerHTML=t+'</table>'+(LF.length?"":'<p style="padding:0 12px;color:var(--mu);font-size:15px">이 달 내역이 없어요</p>');$("tb").style.display="";
  $("ce").style.display=edit?"block":"none";
- if(edit)$("ce").innerHTML=TYPES.map(function(k,ki){return'<div class="ct" style="margin:0 0 6px">'+k+' 분류</div>'+S.ct[k].map(function(c,i){return'<div class="cr"><input class="e" value="'+esc(c)+'" onchange="ren('+i+',this.value,'+ki+')"><button class="x" onclick="delCat('+i+','+ki+')">\u2715</button></div>'}).join("")+'<button class="add" onclick="addCat('+ki+')">+ 분류 추가</button>'}).join("");
+ if(edit)$("ce").innerHTML='<div class="ct" style="margin:0 0 6px">큰분류</div>'+TYPES.map(function(k,ki){return'<div class="cr"><input class="e" value="'+esc(k)+'" onchange="renT('+ki+',this.value)"><button class="x" onclick="delT('+ki+')">\u2715</button></div>'}).join("")+'<button class="add" onclick="addT()">+ 큰분류 추가</button>'+TYPES.map(function(k,ki){return'<div class="ct" style="margin:10px 0 6px">'+esc(k)+' 분류항목</div>'+S.ct[k].map(function(c,i){return'<div class="cr"><input class="e" value="'+esc(c)+'" onchange="ren('+i+',this.value,'+ki+')"><button class="x" onclick="delCat('+i+','+ki+')">\u2715</button></div>'}).join("")+'<button class="add" onclick="addCat('+ki+')">+ 분류항목 추가</button>'}).join("");
  $("eb").textContent=edit?"편집 완료":"분류 편집";
- var e=ed?find(ed):null,PL=S.ct[$("pt").value]||S.ct["지출"],cv=(e&&e.type===$("pt").value)?e.cat:($("pc").value||PL[0]),ol=PL.slice();if(cv&&ol.indexOf(cv)<0)ol.push(cv);
+ var e=ed?find(ed):null,tv=$("pt").value;
+ $("pt").innerHTML=TYPES.map(function(k){return'<option>'+esc(k)+'</option>'}).join("");$("pt").value=TYPES.indexOf(tv)>=0?tv:fixT("지출");
+ var PL=S.ct[$("pt").value]||[],cv=(e&&e.type===$("pt").value)?e.cat:($("pc").value||PL[0]),ol=PL.slice();if(cv&&ol.indexOf(cv)<0)ol.push(cv);
  $("pc").innerHTML=ol.map(function(c){return'<option>'+esc(c)+'</option>'}).join("");$("pc").value=cv;
  $("tg").textContent=e?"내역 수정 중 \u00b7 표를 다시 누르면 취소":PG.n+" 직접 추가";if(!e){$("pu").value=PG.cur}$("pa").placeholder=PG.cur==="JPY"?"금액 (엔)":"금액 (원)";tabs();
  $("okb").textContent=e?"수정":"추가";$("dl").style.visibility=e?"visible":"hidden"}
